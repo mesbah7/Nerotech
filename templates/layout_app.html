@@ -26,6 +26,7 @@
   {% endwith %}
   <div class="who">
     {{ user.first_name|default:user.username }}
+    <a href="{% url 'account' %}" style="display:block;padding:4px 0">حسابي</a>
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost" type="submit">تسجيل الخروج</button></form>
   </div>
 </aside>

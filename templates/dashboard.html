@@ -2,6 +2,7 @@
 {% block title %}لوحة التحكم{% endblock %}
 {% block content %}
 <h1>لوحة التحكم</h1>
+{% if not has_recovery %}<div class="msg warning">معندكش رمز استرجاع لكلمة المرور. <a href="{% url 'account' %}">اعمل واحد من صفحة حسابي</a> عشان تقدر تسترجعها لو نسيتها.</div>{% endif %}
 <div class="card">
   <dl>
     <dt>عدد المستخدمين</dt><dd>{{ user_count }}</dd>

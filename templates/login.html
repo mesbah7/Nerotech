@@ -10,5 +10,6 @@
   {{ form.password }}
   <input type="hidden" name="next" value="{{ next }}">
   <p><button class="btn" type="submit">دخول</button></p>
+  <p><a href="{% url 'password_reset' %}">نسيت كلمة المرور؟</a></p>
 </form>
 {% endblock %}

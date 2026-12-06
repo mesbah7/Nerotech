@@ -1,0 +1,11 @@
+{% extends "layout_plain.html" %}
+{% block title %}استرجاع كلمة المرور{% endblock %}
+{% block content %}
+<h1>نسيت كلمة المرور</h1>
+<form method="post" class="card">{% csrf_token %}
+  <p class="hint">اكتب اسم المستخدم ورمز الاسترجاع اللي اتسلّم لك، واختار كلمة مرور جديدة. لو مفيش معاك الرمز اطلب من المدير يغيّر لك كلمة المرور.</p>
+  {{ form.non_field_errors }}
+  {% for f in form %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}{% endfor %}
+  <p><button class="btn" type="submit">تغيير كلمة المرور</button> <a href="{% url 'login' %}">رجوع</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends layout %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card">
+  <p>رمز الاسترجاع للمستخدم <strong><bdi>{{ username }}</bdi></strong>:</p>
+  <div class="code-box">{{ code }}</div>
+  <p><strong>اكتبه واحتفظ به في مكان آمن.</strong> مش هيظهر تاني. لو نسيت كلمة المرور تقدر تغيّرها بيه من صفحة الدخول (نسيت كلمة المرور؟)، والرمز بيتغيّر بعد كل استخدام.</p>
+  <p class="no-print"><button class="btn light" type="button" onclick="window.print()">طباعة</button>
+  <a class="btn" href="{{ next }}">{{ next_label }}</a></p>
+</div>
+{% endblock %}

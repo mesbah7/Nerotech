@@ -1,23 +1,41 @@
 {% extends "layout_plain.html" %}
 {% block title %}تجهيز النظام{% endblock %}
 {% block content %}
-<h1>تجهيز نيروتك لأول مرة</h1>
+<h1>تجهيز نيروتك</h1>
 <form method="post" class="card">{% csrf_token %}
+  <input type="hidden" name="mode" value="new">
+  <h2>تجهيز جديد</h2>
   {{ form.non_field_errors }}
   <label for="{{ form.data_dir.id_for_label }}">{{ form.data_dir.label }}</label>
-  {{ form.data_dir }}{{ form.data_dir.errors }}
+  <div class="pick-row">{{ form.data_dir }}<button type="button" class="btn light" data-pick="{{ form.data_dir.id_for_label }}">استعراض...</button></div>{{ form.data_dir.errors }}
   <label for="{{ form.backup_dir.id_for_label }}">{{ form.backup_dir.label }}</label>
-  {{ form.backup_dir }}{{ form.backup_dir.errors }}
-  <p class="hint">اكتب المسار كامل، مثال: <bdi>D:\NeroTech\data</bdi> للبيانات و <bdi>E:\NeroTech\backup</bdi> للنسخة الاحتياطية. الأفضل يكونوا على قرصين مختلفين.</p>
-  {% if drives %}<p class="hint">الأقراص المتاحة: {% for d in drives %}<bdi>{{ d }}</bdi> {% endfor %}</p>{% endif %}
-  <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
-  {{ form.full_name }}{{ form.full_name.errors }}
-  <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-  {{ form.username }}{{ form.username.errors }}
-  <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-  {{ form.password }}{{ form.password.errors }}
-  <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
-  {{ form.password2 }}{{ form.password2.errors }}
+  <div class="pick-row">{{ form.backup_dir }}<button type="button" class="btn light" data-pick="{{ form.backup_dir.id_for_label }}">استعراض...</button></div>{{ form.backup_dir.errors }}
+  <p class="hint">الأفضل البيانات والنسخة الاحتياطية على قرصين مختلفين. لو المجلد مش موجود بيتعمل تلقائياً.</p>
+  {% for f in form %}{% if f.name != 'data_dir' and f.name != 'backup_dir' %}
+  <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}
+  {% endif %}{% endfor %}
   <p><button class="btn" type="submit">إنشاء النظام</button></p>
 </form>
+
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  <input type="hidden" name="mode" value="restore">
+  <h2>استرجاع من نسخة احتياطية</h2>
+  <p class="hint">لو ملف البيانات اتمسح أو اتلف، اختار نسخة احتياطية وهترجع كل بياناتك وحسابات المستخدمين.</p>
+  {{ rform.non_field_errors }}
+  <label for="{{ rform.data_dir.id_for_label }}">{{ rform.data_dir.label }} (الجديد)</label>
+  <div class="pick-row">{{ rform.data_dir }}<button type="button" class="btn light" data-pick="{{ rform.data_dir.id_for_label }}">استعراض...</button></div>{{ rform.data_dir.errors }}
+  <label for="{{ rform.backup_dir.id_for_label }}">{{ rform.backup_dir.label }}</label>
+  <div class="pick-row">{{ rform.backup_dir }}<button type="button" class="btn light" data-pick="{{ rform.backup_dir.id_for_label }}">استعراض...</button></div>{{ rform.backup_dir.errors }}
+  {% if known %}
+  <p style="margin-bottom:4px"><strong>نسخ موجودة في مجلد النسخ الاحتياطي المحفوظ:</strong></p>
+  {% for b in known|slice:":10" %}
+    <p class="check" style="margin:2px 0"><input type="radio" id="ex{{ forloop.counter }}" name="{{ rform.existing.html_name }}" value="{{ b.name }}"><label for="ex{{ forloop.counter }}"><bdi>{{ b.name }}</bdi> - {{ b.time|date:"Y-m-d H:i" }}</label></p>
+  {% endfor %}
+  {{ rform.existing.errors }}
+  {% endif %}
+  <label for="{{ rform.backup_file.id_for_label }}">{% if known %}أو {% endif %}{{ rform.backup_file.label }}</label>
+  {{ rform.backup_file }}{{ rform.backup_file.errors }}
+  <p><button class="btn" type="submit">استرجاع</button></p>
+</form>
+{% include "_folder_picker.html" %}
 {% endblock %}

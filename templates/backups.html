@@ -21,4 +21,22 @@
   </tbody>
 </table>
 </div>
+{% if perms.core.settings_change %}
+<div class="card">
+  <h2>استرجاع نسخة احتياطية</h2>
+  <p class="hint">بيستبدل البيانات الحالية بالنسخة المختارة، وبياخد نسخة من الحالي قبلها. بعد الاسترجاع هتسجل الدخول من جديد.</p>
+  <form method="post" enctype="multipart/form-data" onsubmit="return confirm('هيتم استبدال كل البيانات الحالية بالنسخة المختارة. متأكد؟')">{% csrf_token %}
+    <input type="hidden" name="action" value="restore">
+    <label for="restore-file">اختيار ملف نسخة احتياطية من الجهاز</label>
+    <input type="file" id="restore-file" name="file" accept=".sqlite3,.db" required>
+    <p><button class="btn" type="submit">استرجاع من الملف</button></p>
+  </form>
+  {% if files %}
+  <table><thead><tr><th>أو اختار من النسخ الموجودة</th><th></th></tr></thead><tbody>
+  {% for f in files %}<tr><td><bdi>{{ f.name }}</bdi> - {{ f.time|date:"Y-m-d H:i" }}</td>
+    <td><form method="post" onsubmit="return confirm('هيتم استبدال كل البيانات الحالية بالنسخة المختارة. متأكد؟')">{% csrf_token %}<input type="hidden" name="action" value="restore"><input type="hidden" name="name" value="{{ f.name }}"><button class="btn light" type="submit">استرجاع</button></form></td></tr>
+  {% endfor %}</tbody></table>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}

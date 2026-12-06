@@ -184,3 +184,13 @@ class EmployeeTxn(models.Model):
     @property
     def ref(self):
         return f"EM-{self.pk:06d}"
+
+
+class RecoveryKey(models.Model):
+    """Hash of the user's one-time recovery code (used to reset a forgotten password)."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recovery")
+    code_hash = models.CharField(max_length=128)
+    failed = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)

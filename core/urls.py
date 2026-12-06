@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from . import brand, inventory, payroll, reports, trade, treasury, views
+from . import account, brand, files, inventory, payroll, reports, trade, treasury, views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -40,6 +40,9 @@ urlpatterns = [
     path("employees/payroll/", payroll.payroll, name="payroll"),
     path("employees/<int:pk>/edit/", payroll.employee_edit, name="employee_edit"),
     path("employees/<int:pk>/month/", payroll.employee_month, name="employee_month"),
+    path("setup/browse/", files.browse, name="browse"),
+    path("reset/", account.password_reset, name="password_reset"),
+    path("account/", account.account, name="account"),
     path("brand/<str:name>", brand.brand, name="brand"),
     path("api/items/", trade.item_lookup, name="item_lookup"),
 ]

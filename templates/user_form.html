@@ -14,6 +14,7 @@
   {% if obj %}<p class="hint">سيب كلمة المرور فاضية لو مش عايز تغيرها.</p>{% endif %}
   <p class="check">{{ form.is_admin }}<label for="{{ form.is_admin.id_for_label }}">{{ form.is_admin.label }}</label></p>
   <p class="check">{{ form.is_active }}<label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label></p>
+  {% if obj %}<p class="check">{{ form.new_code }}<label for="{{ form.new_code.id_for_label }}">{{ form.new_code.label }}</label></p>{% else %}<p class="hint">هيظهر لك رمز الاسترجاع بعد الحفظ، سلّمه للمستخدم.</p>{% endif %}
 </div>
 <div class="card">
   <h2 style="margin-top:0;font-size:18px">الصلاحيات</h2>

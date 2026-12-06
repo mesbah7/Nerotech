@@ -23,6 +23,7 @@ UninstallDisplayName={#MyAppName}
 
 [Files]
 Source: "..\dist\nerotech\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "install-task.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [INI]
 Filename: "{app}\Nerotech.url"; Section: "InternetShortcut"; Key: "URL"; String: "http://localhost:{#MyPort}"
@@ -37,9 +38,8 @@ Name: "{autoprograms}\Nerotech"; Filename: "{app}\Nerotech.url"
 ; open the port on the local network, then start the server at every boot (as SYSTEM) and right now
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Nerotech"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Nerotech"" dir=in action=allow protocol=TCP localport={#MyPort}"; Flags: runhidden
-Filename: "{sys}\schtasks.exe"; Parameters: "/Create /TN ""Nerotech Server"" /TR ""\""{app}\{#MyAppExe}\"""" /SC ONSTART /RU SYSTEM /RL HIGHEST /F"; Flags: runhidden
-Filename: "{sys}\schtasks.exe"; Parameters: "/Run /TN ""Nerotech Server"""; Flags: runhidden
-Filename: "http://localhost:{#MyPort}"; Description: "Open Nerotech now"; Flags: postinstall shellexec skipifsilent
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-task.ps1"" -Exe ""{app}\{#MyAppExe}"""; Flags: runhidden; StatusMsg: "Starting the Nerotech server..."
+Filename: "{app}\{#MyAppExe}"; Parameters: "--wait-open"; Description: "Open Nerotech now"; Flags: postinstall nowait skipifsilent
 
 [Code]
 procedure StopServer();

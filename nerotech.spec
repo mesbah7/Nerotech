@@ -1,11 +1,27 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Build with: pyinstaller --noconfirm nerotech.spec   (see build_windows.bat)
 import os
+from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
-hidden = (collect_submodules("django") + collect_submodules("core")
-          + collect_submodules("nerotech") + collect_submodules("waitress"))
+ROOT = Path(SPECPATH)
+
+
+def local_modules(package):
+    """Every module of our own packages. Django loads many of them by name (INSTALLED_APPS,
+    MIDDLEWARE, migrations ...), so PyInstaller cannot discover them by itself."""
+    names = {package}
+    for f in (ROOT / package).rglob("*.py"):
+        parts = list(f.relative_to(ROOT).with_suffix("").parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        names.add(".".join(parts))
+    return sorted(names)
+
+
+hidden = (collect_submodules("django") + collect_submodules("waitress")
+          + local_modules("core") + local_modules("nerotech"))
 datas = [("templates", "templates"), ("assets", "assets"), ("core/migrations", "core/migrations")] + collect_data_files("django")
 
 a = Analysis(["run_server.py"], pathex=["."], datas=datas, hiddenimports=hidden, excludes=["tkinter"])

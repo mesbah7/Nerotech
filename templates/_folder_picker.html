@@ -1,0 +1,68 @@
+<dialog id="picker">
+  <h2 style="margin:0 0 8px">اختيار مجلد</h2>
+  <div class="hint" id="pk-path">—</div>
+  <div class="pk-actions">
+    <button type="button" class="btn light" id="pk-up">للمجلد الأعلى</button>
+    <button type="button" class="btn light" id="pk-new">مجلد جديد</button>
+  </div>
+  <ul id="pk-list"></ul>
+  <p class="errorlist" id="pk-error" role="alert"></p>
+  <div class="pk-foot">
+    <button type="button" class="btn" id="pk-choose">اختيار هذا المجلد</button>
+    <button type="button" class="btn light" id="pk-close">إلغاء</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  const url = "{% url 'browse' %}";
+  const csrf = (document.querySelector("[name=csrfmiddlewaretoken]") || {}).value || "";
+  const dlg = document.getElementById("picker");
+  const list = document.getElementById("pk-list");
+  const pathEl = document.getElementById("pk-path");
+  const errEl = document.getElementById("pk-error");
+  let target = null, current = "", parent = null;
+
+  async function load(path) {
+    errEl.textContent = "";
+    let r, d;
+    try {
+      r = await fetch(url + "?path=" + encodeURIComponent(path), { headers: { Accept: "application/json" } });
+      d = await r.json();
+    } catch (e) { errEl.textContent = "تعذر الاتصال بالسيرفر."; return; }
+    if (!r.ok) {
+      if (d.error === "denied") errEl.textContent = "الاستعراض متاح من جهاز السيرفر نفسه (افتح http://localhost:8000). تقدر تكتب المسار يدوياً.";
+      else { errEl.textContent = d.error || "حصل خطأ."; if (path) load(""); }
+      return;
+    }
+    current = d.path; parent = d.parent;
+    pathEl.textContent = current || "الأقراص";
+    list.replaceChildren();
+    d.dirs.forEach(x => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.textContent = x.name;
+      b.addEventListener("click", () => load(x.path));
+      li.append(b); list.append(li);
+    });
+    if (!d.dirs.length) { const li = document.createElement("li"); li.textContent = "مفيش مجلدات هنا."; list.append(li); }
+  }
+
+  document.querySelectorAll("[data-pick]").forEach(btn => btn.addEventListener("click", () => {
+    target = document.getElementById(btn.dataset.pick);
+    dlg.showModal();
+    load(target.value.trim());
+  }));
+  document.getElementById("pk-up").addEventListener("click", () => { if (parent !== null) load(parent); });
+  document.getElementById("pk-close").addEventListener("click", () => dlg.close());
+  document.getElementById("pk-choose").addEventListener("click", () => {
+    if (!current) { errEl.textContent = "ادخل جوه قرص أو مجلد الأول."; return; }
+    target.value = current; dlg.close();
+  });
+  document.getElementById("pk-new").addEventListener("click", async () => {
+    const name = window.prompt("اسم المجلد الجديد");
+    if (!name || !current) return;
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+                                 body: JSON.stringify({ path: current, name }) });
+    if (r.ok) load(current); else { const d = await r.json(); errEl.textContent = d.error || "تعذر إنشاء المجلد."; }
+  });
+})();
+</script>
