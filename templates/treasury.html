@@ -1,0 +1,58 @@
+{% extends "layout_app.html" %}
+{% block title %}الخزينة{% endblock %}
+{% block content %}
+<h1>الخزينة</h1>
+<div class="card">
+  <dl>
+    <dt>الرصيد الحالي</dt><dd><strong style="font-size:20px">{{ balance|floatformat:"2u" }}</strong></dd>
+    <dt>إيداعات (حسب الفلتر)</dt><dd class="in">{{ deposits|floatformat:"2u" }}</dd>
+    <dt>مصروفات (حسب الفلتر)</dt><dd class="out">{{ withdrawals|floatformat:"2u" }}</dd>
+  </dl>
+</div>
+{% if perms.core.treasury_add %}
+<form method="post" class="card filters">{% csrf_token %}
+  {% for f in form %}{{ f }}{% endfor %}
+  <button class="btn" type="submit">تسجيل</button>
+  {% for f in form %}{{ f.errors }}{% endfor %}
+  {{ form.non_field_errors }}
+</form>
+{% endif %}
+<form method="get" class="card filters">
+  <label>من <input type="date" name="from" value="{{ d_from }}"></label>
+  <label>إلى <input type="date" name="to" value="{{ d_to }}"></label>
+  <select name="kind" aria-label="النوع">
+    <option value="">الكل</option>
+    <option value="deposit" {% if kind == 'deposit' %}selected{% endif %}>إيداع</option>
+    <option value="withdraw" {% if kind == 'withdraw' %}selected{% endif %}>صرف</option>
+  </select>
+  <button class="btn light" type="submit">تطبيق</button>
+</form>
+<div class="card" style="overflow-x:auto">
+<table>
+  <thead><tr><th>التاريخ</th><th>الحركة</th><th>الجهة</th><th>رصيد الجهة قبل ← بعد</th><th>البند</th><th>المبلغ</th><th>الرصيد بعدها</th><th>البيان</th><th>المستخدم</th><th></th></tr></thead>
+  <tbody>
+  {% for e in page %}
+    <tr>
+      <td>{{ e.created_at|date:"Y-m-d H:i" }}</td>
+      <td>{{ e.get_kind_display }}</td>
+      <td>{{ e.party_name|default:"—" }}</td>
+      <td>{% if e.before %}{{ e.before }} ← <strong>{{ e.after }}</strong>{% else %}—{% endif %}</td>
+      <td>{{ e.get_category_display }}</td>
+      <td class="{% if e.kind == 'deposit' %}in{% else %}out{% endif %}"><bdi>{% if e.kind == 'deposit' %}+{% else %}-{% endif %}{{ e.amount|floatformat:"2u" }}</bdi></td>
+      <td>{{ e.balance|floatformat:"2u" }}</td>
+      <td>{{ e.note|default:"—" }}</td>
+      <td>{{ e.user.first_name|default:e.user.username|default:"—" }}</td>
+      <td>{% if not e.ref and perms.core.treasury_delete %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ e.pk }}"><button class="btn light" type="submit">حذف</button></form>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="10">مفيش حركات.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}
+<div class="pager">
+  {% if page.has_previous %}<a href="?{{ qstr }}&page={{ page.previous_page_number }}">السابق</a>{% endif %}
+  <span>صفحة {{ page.number }} من {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{{ qstr }}&page={{ page.next_page_number }}">التالي</a>{% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

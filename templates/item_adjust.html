@@ -1,0 +1,11 @@
+{% extends "layout_app.html" %}
+{% block title %}جرد / تسوية{% endblock %}
+{% block content %}
+<h1>جرد / تسوية: {{ item.name }}</h1>
+<form method="post" class="card">{% csrf_token %}
+  <p>الرصيد الحالي: <strong>{{ item.stock|floatformat:"-3u" }}</strong></p>
+  {{ form.non_field_errors }}
+  {% for f in form %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}{% endfor %}
+  <p><button class="btn" type="submit">تسجيل</button> <a href="{% url 'item_card' item.pk %}">رجوع</a></p>
+</form>
+{% endblock %}

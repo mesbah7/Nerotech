@@ -1,0 +1,24 @@
+{% extends "layout_app.html" %}
+{% block title %}المستخدمون{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>المستخدمون</h1>
+  {% if perms.core.users_add %}<a class="btn" href="{% url 'user_new' %}">مستخدم جديد</a>{% endif %}
+</div>
+<div class="card">
+<table>
+  <thead><tr><th>اسم المستخدم</th><th>الاسم</th><th>النوع</th><th>الحالة</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td><bdi>{{ u.username }}</bdi></td>
+      <td>{{ u.first_name|default:"—" }}</td>
+      <td>{% if u.is_superuser %}مدير{% else %}مستخدم{% endif %}</td>
+      <td>{% if u.is_active %}مفعّل{% else %}موقوف{% endif %}</td>
+      <td>{% if perms.core.users_change %}<a href="{% url 'user_edit' u.pk %}">تعديل</a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

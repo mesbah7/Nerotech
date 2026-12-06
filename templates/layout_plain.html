@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}نيروتك{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% url 'brand' 'logo.png' %}">
+{% include "_style.html" %}
+</head>
+<body>
+<main class="solo">
+<img class="logo-big" src="{% url 'brand' 'logo.png' %}" alt="Nero Tech - Business Solutions" width="150" height="156">
+{% include "_messages.html" %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

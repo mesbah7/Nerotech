@@ -1,0 +1,32 @@
+{% extends "layout_app.html" %}
+{% block title %}{% if mode == 'sale' %}المبيعات{% else %}المشتريات{% endif %}{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>{% if mode == 'sale' %}فواتير البيع{% else %}فواتير الشراء{% endif %}</h1>
+  {% if mode == 'sale' and perms.core.sales_add %}<div><a class="btn light" href="{% url 'sale_return_new' %}">مردود بيع</a> <a class="btn" href="{% url 'sale_new' %}">فاتورة بيع جديدة</a></div>{% endif %}
+  {% if mode == 'purchase' and perms.core.purchases_add %}<div><a class="btn light" href="{% url 'purchase_return_new' %}">مردود شراء</a> <a class="btn" href="{% url 'purchase_new' %}">فاتورة شراء جديدة</a></div>{% endif %}
+</div>
+<div class="card" style="overflow-x:auto">
+<table>
+  <thead><tr><th>الرقم</th><th>التاريخ</th><th>{% if mode == 'sale' %}العميل{% else %}المورد{% endif %}</th><th>الإجمالي</th><th>المستخدم</th></tr></thead>
+  <tbody>
+  {% for inv in page %}
+    <tr>
+      <td>{% if inv.is_return %}<span class="badge">مردود</span> {% endif %}<a href="{% if mode == 'sale' %}{% url 'sale_detail' inv.pk %}{% else %}{% url 'purchase_detail' inv.pk %}{% endif %}"><bdi>{{ inv.number }}</bdi></a></td>
+      <td>{{ inv.created_at|date:"Y-m-d H:i" }}</td>
+      <td>{% if mode == 'sale' %}{% if inv.customer %}{{ inv.customer }}{% elif inv.supplier %}{{ inv.supplier }} <span class="badge">مورد</span>{% else %}عميل نقدي{% endif %}{% else %}{{ inv.supplier }}{% endif %}</td>
+      <td class="{% if inv.is_return %}out{% endif %}">{% if inv.is_return %}-{% endif %}{{ inv.total|floatformat:"2u" }}</td>
+      <td>{{ inv.user.first_name|default:inv.user.username|default:"—" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="5">لسه مفيش فواتير.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}
+<div class="pager">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">السابق</a>{% endif %}
+  <span>صفحة {{ page.number }} من {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">التالي</a>{% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

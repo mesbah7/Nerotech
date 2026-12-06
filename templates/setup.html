@@ -1,0 +1,23 @@
+{% extends "layout_plain.html" %}
+{% block title %}تجهيز النظام{% endblock %}
+{% block content %}
+<h1>تجهيز نيروتك لأول مرة</h1>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.non_field_errors }}
+  <label for="{{ form.data_dir.id_for_label }}">{{ form.data_dir.label }}</label>
+  {{ form.data_dir }}{{ form.data_dir.errors }}
+  <label for="{{ form.backup_dir.id_for_label }}">{{ form.backup_dir.label }}</label>
+  {{ form.backup_dir }}{{ form.backup_dir.errors }}
+  <p class="hint">اكتب المسار كامل، مثال: <bdi>D:\NeroTech\data</bdi> للبيانات و <bdi>E:\NeroTech\backup</bdi> للنسخة الاحتياطية. الأفضل يكونوا على قرصين مختلفين.</p>
+  {% if drives %}<p class="hint">الأقراص المتاحة: {% for d in drives %}<bdi>{{ d }}</bdi> {% endfor %}</p>{% endif %}
+  <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+  {{ form.full_name }}{{ form.full_name.errors }}
+  <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+  {{ form.username }}{{ form.username.errors }}
+  <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+  {{ form.password }}{{ form.password.errors }}
+  <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+  {{ form.password2 }}{{ form.password2.errors }}
+  <p><button class="btn" type="submit">إنشاء النظام</button></p>
+</form>
+{% endblock %}

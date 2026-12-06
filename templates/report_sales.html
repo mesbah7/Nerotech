@@ -1,0 +1,25 @@
+{% extends "layout_app.html" %}
+{% block title %}تقرير المبيعات{% endblock %}
+{% block content %}
+<h1>المبيعات والأرباح</h1>
+{% include "_range_form.html" %}
+<div class="card">
+  <dl>
+    <dt>فواتير البيع ({{ n_sales }})</dt><dd>{{ sales|floatformat:"2u" }}</dd>
+    <dt>المردودات ({{ n_returns }})</dt><dd class="out">-{{ returns|floatformat:"2u" }}</dd>
+    <dt>صافي المبيعات</dt><dd><strong>{{ net|floatformat:"2u" }}</strong></dd>
+    <dt>صافي الربح</dt><dd><strong class="{% if profit >= 0 %}in{% else %}out{% endif %}">{{ profit|floatformat:"2u" }}</strong></dd>
+  </dl>
+  <p class="hint">الربح = (سعر البيع − سعر الشراء وقت البيع) × الكمية، بعد خصم أرباح المردودات.</p>
+</div>
+<div class="card" style="overflow-x:auto"><h2 style="margin-top:0;font-size:18px">يومياً</h2>
+<table><thead><tr><th>اليوم</th><th>عدد الفواتير</th><th>الصافي</th></tr></thead><tbody>
+{% for d in days %}<tr><td>{{ d.day|date:"Y-m-d" }}</td><td>{{ d.n }}</td><td>{{ d.net|floatformat:"2u" }}</td></tr>
+{% empty %}<tr><td colspan="3">مفيش مبيعات في الفترة دي.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card" style="overflow-x:auto"><h2 style="margin-top:0;font-size:18px">الأكثر مبيعاً (قبل المردود)</h2>
+<table><thead><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>القيمة</th></tr></thead><tbody>
+{% for t in top %}<tr><td><bdi>{{ t.item__code }}</bdi></td><td>{{ t.item__name }}</td><td>{{ t.q|floatformat:"-3u" }}</td><td>{{ t.rev|floatformat:"2u" }}</td></tr>
+{% empty %}<tr><td colspan="4">—</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

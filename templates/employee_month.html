@@ -1,0 +1,40 @@
+{% extends "layout_app.html" %}
+{% block title %}مرتب {{ emp.name }}{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>{{ emp.name }} - {{ month|date:"Y-m" }}</h1>
+  <button class="btn light no-print" type="button" onclick="window.print()">طباعة قسيمة المرتب</button>
+</div>
+<form method="get" class="card filters no-print">
+  <label>الشهر <input type="month" name="month" value="{{ month|date:'Y-m' }}"></label>
+  <button class="btn light" type="submit">عرض</button>
+  <a href="{% url 'payroll' %}?month={{ month|date:'Y-m' }}">كشف المرتبات</a>
+</form>
+<div class="card">
+  <dl>
+    <dt>المرتب الأساسي</dt><dd>{{ summary.base|floatformat:"2u" }}</dd>
+    <dt>مكافآت</dt><dd class="in">+{{ summary.bonus|floatformat:"2u" }}</dd>
+    <dt>خصومات</dt><dd class="out">-{{ summary.deduction|floatformat:"2u" }}</dd>
+    <dt>سلف</dt><dd class="out">-{{ summary.advance|floatformat:"2u" }}</dd>
+    <dt>اتصرف</dt><dd class="out">-{{ summary.paid|floatformat:"2u" }}</dd>
+    <dt>المستحق</dt><dd><strong style="font-size:20px">{{ summary.due|floatformat:"2u" }}</strong></dd>
+  </dl>
+</div>
+{% if perms.core.employees_add %}
+<form method="post" class="card filters no-print">{% csrf_token %}
+  <input type="hidden" name="month" value="{{ month|date:'Y-m' }}">
+  {% for f in form %}{{ f }}{% endfor %}
+  <button class="btn" type="submit">تسجيل</button>
+  {% for f in form %}{{ f.errors }}{% endfor %}{{ form.non_field_errors }}
+</form>
+<p class="hint no-print">السلفة وصرف المرتب بيخرجوا من الخزينة تلقائياً. المكافأة والخصم تعديل على المستحق فقط.</p>
+{% endif %}
+<div class="card" style="overflow-x:auto">
+<table><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>البيان</th><th>المستخدم</th><th class="no-print"></th></tr></thead><tbody>
+{% for t in txns %}<tr>
+  <td>{{ t.created_at|date:"Y-m-d H:i" }}</td><td>{{ t.get_kind_display }}</td><td>{{ t.amount|floatformat:"2u" }}</td>
+  <td>{{ t.note|default:"—" }}</td><td>{{ t.user.first_name|default:t.user.username|default:"—" }}</td>
+  <td class="no-print">{% if t.kind != 'base' and perms.core.employees_delete %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ t.pk }}"><input type="hidden" name="month" value="{{ month|date:'Y-m' }}"><button class="btn light" type="submit">حذف</button></form>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6">مفيش حركات في الشهر ده.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

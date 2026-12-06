@@ -1,0 +1,36 @@
+{% extends "layout_app.html" %}
+{% block title %}{% if obj %}تعديل مستخدم{% else %}مستخدم جديد{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if obj %}تعديل المستخدم{% else %}مستخدم جديد{% endif %}</h1>
+<form method="post">{% csrf_token %}
+<div class="card">
+  {{ form.non_field_errors }}
+  <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+  {{ form.username }}{{ form.username.errors }}
+  <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+  {{ form.full_name }}{{ form.full_name.errors }}
+  <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+  {{ form.password }}{{ form.password.errors }}
+  {% if obj %}<p class="hint">سيب كلمة المرور فاضية لو مش عايز تغيرها.</p>{% endif %}
+  <p class="check">{{ form.is_admin }}<label for="{{ form.is_admin.id_for_label }}">{{ form.is_admin.label }}</label></p>
+  <p class="check">{{ form.is_active }}<label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label></p>
+</div>
+<div class="card">
+  <h2 style="margin-top:0;font-size:18px">الصلاحيات</h2>
+  <p class="hint">المدير بيملك كل الصلاحيات تلقائياً. للمستخدم العادي حدد اللي مسموح له بالظبط.</p>
+  <div style="overflow-x:auto">
+  <table class="grid-perms">
+    <thead><tr><th>الوحدة</th>{% for key, label in actions %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ row.label }}</td>
+      {% for c in row.cells %}<td><input type="checkbox" name="perms" value="{{ c.code }}" {% if c.checked %}checked{% endif %} aria-label="{{ row.label }} - {{ c.label }}"></td>{% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+<button class="btn" type="submit">حفظ</button>
+</form>
+{% endblock %}

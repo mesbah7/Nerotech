@@ -1,0 +1,16 @@
+{% extends "layout_app.html" %}
+{% block title %}{% if item %}تعديل صنف{% else %}صنف جديد{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if item %}تعديل: {{ item.name }}{% else %}صنف جديد{% endif %}</h1>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for f in form %}
+    {% if f.name == 'is_active' %}
+      <p class="check">{{ f }}<label for="{{ f.id_for_label }}">{{ f.label }}</label></p>
+    {% else %}
+      <label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}
+    {% endif %}
+  {% endfor %}
+  <p><button class="btn" type="submit">حفظ</button></p>
+</form>
+{% endblock %}

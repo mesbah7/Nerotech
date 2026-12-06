@@ -1,0 +1,38 @@
+{% extends "layout_app.html" %}
+{% block title %}فاتورة {{ inv.number }}{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>{% if inv.is_return %}{% if mode == 'sale' %}مردود بيع{% else %}مردود شراء{% endif %}{% else %}{% if mode == 'sale' %}فاتورة بيع{% else %}فاتورة شراء{% endif %}{% endif %} <bdi>{{ inv.number }}</bdi></h1>
+  {% if can_print %}<div class="no-print">
+    <button class="btn" type="button" onclick="window.print()">طباعة A4</button>
+    {% if mode == 'sale' %}<a class="btn light" href="{% url 'sale_receipt' inv.pk %}" target="_blank">بون حراري</a>{% endif %}
+  </div>{% endif %}
+</div>
+{% if labels_url and not inv.is_return and perms.core.items_print %}<div class="no-print" style="margin-bottom:12px"><a class="btn light" href="{{ labels_url }}" target="_blank">طباعة ملصقات الباركود لأصناف الفاتورة</a></div>{% endif %}
+<div class="card">
+  <dl>
+    <dt>{% if mode == 'sale' %}العميل{% else %}المورد{% endif %}</dt><dd>{{ party }}</dd>
+    <dt>التاريخ</dt><dd>{{ inv.created_at|date:"Y-m-d H:i" }}</dd>
+    <dt>المستخدم</dt><dd>{{ inv.user.first_name|default:inv.user.username|default:"—" }}</dd>
+    {% if inv.note %}<dt>ملاحظة</dt><dd>{{ inv.note }}</dd>{% endif %}
+  </dl>
+</div>
+<div class="card" style="overflow-x:auto">
+<table>
+  <thead><tr><th>الكود</th><th>الصنف</th><th>الكمية</th><th>{% if mode == 'sale' %}السعر{% else %}سعر الشراء{% endif %}</th>{% if mode == 'purchase' %}<th>سعر البيع</th>{% endif %}<th>الإجمالي</th></tr></thead>
+  <tbody>
+  {% for l in lines %}
+    <tr>
+      <td><bdi>{{ l.item.code }}</bdi></td><td>{{ l.item.name }}</td>
+      <td>{{ l.qty|floatformat:"-3u" }}</td>
+      <td>{% if mode == 'sale' %}{{ l.price|floatformat:"2u" }}{% else %}{{ l.cost_price|floatformat:"2u" }}{% endif %}</td>
+      {% if mode == 'purchase' %}<td>{{ l.sale_price|floatformat:"2u" }}</td>{% endif %}
+      <td>{{ l.line_total|floatformat:"2u" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p style="text-align:left;font-size:18px"><strong>الإجمالي: {{ inv.total|floatformat:"2u" }}</strong></p>
+<p style="text-align:left">{% if inv.is_return %}المسترد / المستلم نقداً{% else %}المدفوع{% endif %}: {{ paid|floatformat:"2u" }}{% if remaining > 0 %} · {% if inv.is_return %}المتبقي في الحساب{% else %}المتبقي (آجل){% endif %}: <strong>{{ remaining|floatformat:"2u" }}</strong>{% endif %}</p>
+</div>
+{% endblock %}

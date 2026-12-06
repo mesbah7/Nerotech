@@ -1,0 +1,40 @@
+{% extends "layout_app.html" %}
+{% block title %}كارت الصنف{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>كارت الصنف: {{ item.name }}</h1>
+  <div>
+    {% if perms.core.items_print %}<a class="btn light" href="{% url 'labels' %}?p={{ item.pk }}" target="_blank">طباعة ملصق</a>{% endif %}
+    {% if perms.core.items_change %}<a class="btn light" href="{% url 'item_edit' item.pk %}">تعديل</a>
+    <a class="btn" href="{% url 'item_adjust' item.pk %}">جرد / تسوية</a>{% endif %}
+  </div>
+</div>
+<div class="card">
+  <dl>
+    <dt>الكود</dt><dd><bdi>{{ item.code }}</bdi></dd>
+    <dt>التصنيف</dt><dd>{{ item.category|default:"—" }}</dd>
+    <dt>آخر سعر شراء / سعر البيع</dt><dd>{{ item.cost_price|floatformat:"2u" }} / {{ item.sale_price|floatformat:"2u" }}</dd>
+    <dt>الرصيد الحالي</dt><dd><strong>{{ item.stock|floatformat:"-3u" }}</strong></dd>
+  </dl>
+</div>
+<div class="card" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>التاريخ</th><th>الحركة</th><th>الكمية</th><th>الرصيد بعدها</th><th>ملاحظة</th><th>المستخدم</th></tr></thead>
+    <tbody>
+    {% for m in moves %}
+      <tr>
+        <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ m.get_kind_display }}</td>
+        <td class="{% if m.qty > 0 %}in{% else %}out{% endif %}"><bdi>{% if m.qty > 0 %}+{% endif %}{{ m.qty|floatformat:"-3u" }}</bdi></td>
+        <td>{{ m.balance|floatformat:"-3u" }}</td>
+        <td>{{ m.note|default:"—" }}</td>
+        <td>{{ m.user.first_name|default:m.user.username|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">مفيش حركات على الصنف ده لسه.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if total > 200 %}<p class="hint">معروض آخر 200 حركة من {{ total }}.</p>{% endif %}
+</div>
+{% endblock %}

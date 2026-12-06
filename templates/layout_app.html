@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}نيروتك{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% url 'brand' 'logo.png' %}">
+{% include "_style.html" %}
+</head>
+<body>
+<div class="shell">
+<aside>
+  <a class="brand-logo" href="{% url 'dashboard' %}"><img src="{% url 'brand' 'logo-wide.png' %}" alt="Nero Tech - Business Solutions" width="178" height="58"></a>
+  {% with p=request.path %}
+  <a href="{% url 'dashboard' %}" class="{% if p == '/' %}active{% endif %}">لوحة التحكم</a>
+  {% if perms.core.sales_view %}<a href="{% url 'sales' %}" class="{% if '/sales/' in p %}active{% endif %}">المبيعات</a>{% endif %}
+  {% if perms.core.purchases_view %}<a href="{% url 'purchases' %}" class="{% if '/purchases/' in p %}active{% endif %}">المشتريات</a>{% endif %}
+  {% if perms.core.treasury_view %}<a href="{% url 'treasury' %}" class="{% if '/treasury/' in p %}active{% endif %}">الخزينة</a>{% endif %}
+  {% if perms.core.reports_view %}<a href="{% url 'reports' %}" class="{% if '/reports/' in p %}active{% endif %}">التقارير</a>{% endif %}
+  {% if perms.core.items_view %}<a href="{% url 'items' %}" class="{% if '/items/' in p or '/categories/' in p %}active{% endif %}">الأصناف</a>{% endif %}
+  {% if perms.core.customers_view %}<a href="{% url 'customers' %}" class="{% if '/customers/' in p %}active{% endif %}">العملاء</a>{% endif %}
+  {% if perms.core.suppliers_view %}<a href="{% url 'suppliers' %}" class="{% if '/suppliers/' in p %}active{% endif %}">الموردون</a>{% endif %}
+  {% if perms.core.employees_view %}<a href="{% url 'employees' %}" class="{% if '/employees/' in p %}active{% endif %}">الموظفون</a>{% endif %}
+  {% if perms.core.users_view %}<a href="{% url 'users' %}" class="{% if '/users/' in p %}active{% endif %}">المستخدمون</a>{% endif %}
+  {% if perms.core.settings_view %}<a href="{% url 'backups' %}" class="{% if '/backups/' in p %}active{% endif %}">النسخ الاحتياطي</a>{% endif %}
+  {% endwith %}
+  <div class="who">
+    {{ user.first_name|default:user.username }}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost" type="submit">تسجيل الخروج</button></form>
+  </div>
+</aside>
+<main>
+{% include "_messages.html" %}
+{% block content %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

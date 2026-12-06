@@ -1,0 +1,25 @@
+{% extends "layout_app.html" %}
+{% block title %}رصيد المخزون{% endblock %}
+{% block content %}
+<h1>رصيد المخزون وقيمته</h1>
+<form method="get" class="card filters no-print">
+  <label><input type="checkbox" name="all" value="1" {% if show_all %}checked{% endif %}> إظهار الأصناف ذات الرصيد صفر</label>
+  <button class="btn light" type="submit">عرض</button>
+  <button class="btn" type="button" onclick="window.print()">طباعة</button>
+</form>
+<div class="card">
+  <dl>
+    <dt>قيمة المخزون بسعر الشراء</dt><dd><strong>{{ cost_total|floatformat:"2u" }}</strong></dd>
+    <dt>قيمة المخزون بسعر البيع</dt><dd><strong>{{ sale_total|floatformat:"2u" }}</strong></dd>
+  </dl>
+</div>
+<div class="card" style="overflow-x:auto">
+<table><thead><tr><th>الكود</th><th>الصنف</th><th>التصنيف</th><th>الرصيد</th><th>سعر الشراء</th><th>قيمة الشراء</th><th>سعر البيع</th><th>قيمة البيع</th></tr></thead><tbody>
+{% for i in rows %}<tr>
+  <td><bdi>{{ i.code }}</bdi></td><td>{{ i.name }}</td><td>{{ i.category|default:"—" }}</td>
+  <td class="{% if i.stock < 0 %}out{% endif %}">{{ i.stock|floatformat:"-3u" }}</td>
+  <td>{{ i.cost_price|floatformat:"2u" }}</td><td>{{ i.cost_value|floatformat:"2u" }}</td>
+  <td>{{ i.sale_price|floatformat:"2u" }}</td><td>{{ i.sale_value|floatformat:"2u" }}</td>
+</tr>{% empty %}<tr><td colspan="8">مفيش أصناف.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

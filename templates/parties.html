@@ -1,0 +1,19 @@
+{% extends "layout_app.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card filters">{% csrf_token %}
+  <input type="text" name="name" placeholder="الاسم" maxlength="150" aria-label="الاسم" required>
+  <input type="text" name="phone" placeholder="التليفون (اختياري)" maxlength="30" aria-label="التليفون" style="max-width:220px">
+  <button class="btn" type="submit">إضافة</button>
+</form>
+<div class="card">
+<table>
+  <thead><tr><th>الاسم</th><th>التليفون</th><th>الرصيد</th></tr></thead>
+  <tbody>
+  {% for r in rows %}<tr><td>{{ r.name }}</td><td><bdi>{{ r.phone|default:"—" }}</bdi></td><td>{{ r.balance_text }}</td></tr>
+  {% empty %}<tr><td colspan="3">لسه مفيش بيانات.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

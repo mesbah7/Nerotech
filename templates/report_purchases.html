@@ -1,0 +1,18 @@
+{% extends "layout_app.html" %}
+{% block title %}تقرير المشتريات{% endblock %}
+{% block content %}
+<h1>المشتريات</h1>
+{% include "_range_form.html" %}
+<div class="card">
+  <dl>
+    <dt>فواتير الشراء ({{ n_purchases }})</dt><dd>{{ purchases|floatformat:"2u" }}</dd>
+    <dt>المردودات ({{ n_returns }})</dt><dd class="out">-{{ returns|floatformat:"2u" }}</dd>
+    <dt>صافي المشتريات</dt><dd><strong>{{ net|floatformat:"2u" }}</strong></dd>
+  </dl>
+</div>
+<div class="card" style="overflow-x:auto"><h2 style="margin-top:0;font-size:18px">حسب المورد</h2>
+<table><thead><tr><th>المورد</th><th>عدد الفواتير والمردودات</th><th>الصافي</th></tr></thead><tbody>
+{% for s in by_supplier %}<tr><td>{{ s.supplier__name }}</td><td>{{ s.n }}</td><td>{{ s.net|floatformat:"2u" }}</td></tr>
+{% empty %}<tr><td colspan="3">مفيش مشتريات في الفترة دي.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

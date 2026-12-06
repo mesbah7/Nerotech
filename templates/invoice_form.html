@@ -1,0 +1,158 @@
+{% extends "layout_app.html" %}
+{% block title %}{% if is_return %}{% if mode == 'sale' %}مردود بيع{% else %}مردود شراء{% endif %}{% else %}{% if mode == 'sale' %}فاتورة بيع{% else %}فاتورة شراء{% endif %}{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if is_return %}{% if mode == 'sale' %}مردود بيع جديد{% else %}مردود شراء جديد{% endif %}{% else %}{% if mode == 'sale' %}فاتورة بيع جديدة{% else %}فاتورة شراء جديدة{% endif %}{% endif %}</h1>
+<form method="post" id="inv">{% csrf_token %}
+<div class="card">
+  <label for="party">{% if mode == 'sale' %}العميل أو المورد{% else %}المورد{% endif %}</label>
+  <select name="party" id="party">
+    <option value="">{% if mode == 'sale' %}عميل نقدي{% else %}اختر المورد{% endif %}</option>
+    {% for label, opts in groups %}{% if label %}<optgroup label="{{ label }}">{% endif %}{% for v, n in opts %}<option value="{{ v }}" {% if v == party_id %}selected{% endif %}>{{ n }}</option>{% endfor %}{% if label %}</optgroup>{% endif %}{% endfor %}
+  </select>
+  {% if not parties and mode == 'purchase' %}<p class="hint">لسه مفيش موردين. أضف مورد من صفحة الموردين الأول.</p>{% endif %}
+  <label for="note">ملاحظة</label>
+  <input type="text" id="note" name="note" value="{{ note }}" maxlength="200">
+</div>
+<div class="card">
+  <label for="scan" style="margin-top:0">كود الصنف (الباركود) أو جزء من الاسم</label>
+  <input type="text" id="scan" class="ltr" autocomplete="off" autofocus placeholder="اسكان الباركود واضغط Enter">
+  <div id="found" class="hint" role="status"></div>
+  <div style="overflow-x:auto">
+  <table id="lines">
+    <thead><tr><th>الصنف</th>{% if mode == 'sale' %}<th>المتاح</th>{% endif %}<th>الكمية</th><th>{% if mode == 'sale' %}السعر{% else %}سعر الشراء{% endif %}</th>{% if mode == 'purchase' and not is_return %}<th>سعر البيع</th>{% endif %}<th>الإجمالي</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p style="text-align:left;font-size:18px">الإجمالي: <strong id="total">0.00</strong></p>
+</div>
+<div class="card">
+  <label for="paid" style="margin-top:0">{% if is_return %}{% if mode == 'sale' %}المسترد نقداً للعميل الآن{% else %}المستلم نقداً من المورد الآن{% endif %}{% else %}المدفوع الآن{% endif %}</label>
+  <input type="number" id="paid" name="paid" step="0.01" min="0" value="{{ paid }}" style="max-width:220px">
+  <p class="hint" id="remaining" role="status"></p>
+  <p class="hint">{% if is_return %}سيبه بالإجمالي كامل لو الاسترداد نقدي بالكامل، وأي جزء أقل بيفضل في حساب الطرف الآخر.{% elif mode == 'sale' %}العميل النقدي بيدفع الإجمالي كامل. اختار عميل (أو مورد بيشتري منك) عشان تسجل جزء آجل.{% else %}اكتب أقل من الإجمالي لو الباقي آجل للمورد.{% endif %}</p>
+</div>
+<input type="hidden" name="lines" id="lines-json">
+<button class="btn" type="submit" id="save">حفظ الفاتورة</button>
+</form>
+{{ initial|json_script:"initial-lines" }}
+<script>
+(function () {
+  const mode = "{{ mode }}";
+  const isReturn = {% if is_return %}true{% else %}false{% endif %};
+  const lookupUrl = "{% url 'item_lookup' %}";
+  const newItemUrl = "{% url 'item_new' %}";
+  const canCreate = {% if perms.core.items_add %}true{% else %}false{% endif %};
+  const form = document.getElementById("inv");
+  const scan = document.getElementById("scan");
+  const found = document.getElementById("found");
+  const body = document.querySelector("#lines tbody");
+  const totalEl = document.getElementById("total");
+  let lines = JSON.parse(document.getElementById("initial-lines").textContent) || [];
+  let cells = [];
+  const paidEl = document.getElementById("paid");
+  const remEl = document.getElementById("remaining");
+  const partyEl = document.getElementById("party");
+  let touched = paidEl.value !== "";
+  const cashLocked = () => mode === "sale" && !partyEl.value;
+
+  const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+  const money = n => (Math.round(n * 100) / 100).toFixed(2);
+
+  function updateTotals() {
+    let t = 0;
+    cells.forEach(([l, c]) => { const v = num(l.qty) * num(l.price); c.textContent = money(v); t += v; });
+    totalEl.textContent = money(t);
+    if (!touched || cashLocked()) paidEl.value = money(t);
+    paidEl.disabled = cashLocked();
+    const rest = t - num(paidEl.value);
+    remEl.textContent = rest > 0.004 ? "المتبقي آجل: " + money(rest) : "";
+  }
+
+  function field(l, f, step) {
+    const i = document.createElement("input");
+    i.type = "number"; i.step = step; i.min = "0"; i.value = l[f];
+    i.setAttribute("aria-label", f);
+    i.style.minWidth = "90px";
+    i.addEventListener("input", () => { l[f] = i.value; updateTotals(); });
+    return i;
+  }
+
+  function render() {
+    body.replaceChildren(); cells = [];
+    lines.forEach((l, idx) => {
+      const tr = document.createElement("tr");
+      const cell = node => { const td = document.createElement("td"); td.append(node); tr.append(td); return td; };
+      cell(document.createTextNode(l.name + " (" + l.code + ")"));
+      if (mode === "sale") cell(document.createTextNode(l.stock));
+      cell(field(l, "qty", "0.001"));
+      cell(field(l, "price", "0.01"));
+      if (mode === "purchase" && !isReturn) cell(field(l, "sale", "0.01"));
+      const lt = cell(document.createTextNode("0.00"));
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn light"; del.textContent = "حذف";
+      del.addEventListener("click", () => { lines.splice(idx, 1); render(); scan.focus(); });
+      cell(del);
+      cells.push([l, lt]); body.append(tr);
+    });
+    updateTotals();
+  }
+
+  function add(it) {
+    const ex = lines.find(l => l.id === it.id);
+    if (ex) { ex.qty = String(num(ex.qty) + 1); }
+    else {
+      lines.push({ id: it.id, code: it.code, name: it.name, qty: "1", stock: it.stock,
+                   price: mode === "sale" ? it.sale : it.cost, sale: mode === "sale" ? "0" : it.sale });
+    }
+    render(); scan.value = ""; found.replaceChildren(); scan.focus();
+  }
+
+  function showNotFound(q) {
+    found.replaceChildren(document.createTextNode("مفيش صنف بالكود ده. "));
+    if (canCreate) {
+      const a = document.createElement("a");
+      a.href = newItemUrl + "?code=" + encodeURIComponent(q); a.target = "_blank";
+      a.textContent = "إنشاء الصنف"; found.append(a);
+    }
+  }
+
+  function showChoices(items) {
+    found.replaceChildren();
+    items.forEach(it => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn light"; b.style.margin = "2px 4px 2px 0";
+      b.textContent = it.name + " (" + it.code + ") - رصيد " + it.stock;
+      b.addEventListener("click", () => add(it)); found.append(b);
+    });
+  }
+
+  async function lookup() {
+    const q = scan.value.trim();
+    if (!q) return;
+    found.textContent = "جاري البحث...";
+    try {
+      const r = await fetch(lookupUrl + "?q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } });
+      const d = await r.json();
+      if (!d.items.length) return showNotFound(q);
+      if (d.exact || d.items.length === 1) return add(d.items[0]);
+      showChoices(d.items);
+    } catch (e) { found.textContent = "تعذر الاتصال بالسيرفر."; }
+  }
+
+  form.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.tagName !== "BUTTON") {
+      e.preventDefault();
+      if (e.target === scan) lookup();
+    }
+  });
+  form.addEventListener("submit", e => {
+    if (!lines.length) { e.preventDefault(); found.textContent = "أضف صنف واحد على الأقل."; scan.focus(); return; }
+    document.getElementById("lines-json").value = JSON.stringify(lines);
+    document.getElementById("save").disabled = true;
+  });
+  paidEl.addEventListener("input", () => { touched = true; updateTotals(); });
+  partyEl.addEventListener("change", updateTotals);
+  render();
+})();
+</script>
+{% endblock %}

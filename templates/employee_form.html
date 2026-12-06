@@ -1,0 +1,13 @@
+{% extends "layout_app.html" %}
+{% block title %}تعديل موظف{% endblock %}
+{% block content %}
+<h1>تعديل: {{ emp.name }}</h1>
+<form method="post" class="card">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for f in form %}
+    {% if f.name == 'is_active' %}<p class="check">{{ f }}<label for="{{ f.id_for_label }}">{{ f.label }}</label></p>
+    {% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}{% endif %}
+  {% endfor %}
+  <p><button class="btn" type="submit">حفظ</button> <a href="{% url 'employees' %}">رجوع</a></p>
+</form>
+{% endblock %}

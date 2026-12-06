@@ -1,0 +1,12 @@
+<form method="get" class="card filters no-print">
+  {% if extra_party %}
+  <select name="party" aria-label="الطرف">
+    <option value="">اختر مورد أو عميل</option>
+    {% for label, opts in groups %}<optgroup label="{{ label }}">{% for v, n in opts %}<option value="{{ v }}" {% if v == sel %}selected{% endif %}>{{ n }}</option>{% endfor %}</optgroup>{% endfor %}
+  </select>
+  {% endif %}
+  <label>من <input type="date" name="from" value="{{ d_from|date:'Y-m-d' }}"></label>
+  <label>إلى <input type="date" name="to" value="{{ d_to|date:'Y-m-d' }}"></label>
+  <button class="btn light" type="submit">عرض</button>
+  <button class="btn" type="button" onclick="window.print()">طباعة</button>
+</form>

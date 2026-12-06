@@ -1,0 +1,42 @@
+{% extends "layout_app.html" %}
+{% block title %}الأصناف{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>الأصناف</h1>
+  <div>
+    <a class="btn light" href="{% url 'categories' %}">التصنيفات</a>
+    {% if perms.core.items_add %}<a class="btn" href="{% url 'item_new' %}">صنف جديد</a>{% endif %}
+  </div>
+</div>
+<form method="get" class="card filters">
+  <input type="text" name="q" value="{{ q }}" placeholder="بحث بالاسم أو الكود" aria-label="بحث">
+  <button class="btn" type="submit">بحث</button>
+</form>
+<div class="card" style="overflow-x:auto">
+<table>
+  <thead><tr><th>الكود</th><th>الصنف</th><th>التصنيف</th><th>آخر سعر شراء</th><th>سعر البيع</th><th>الرصيد</th><th></th></tr></thead>
+  <tbody>
+  {% for i in page %}
+    <tr>
+      <td><bdi>{{ i.code }}</bdi></td>
+      <td><a href="{% url 'item_card' i.pk %}">{{ i.name }}</a>{% if not i.is_active %} <span class="badge">موقوف</span>{% endif %}</td>
+      <td>{{ i.category|default:"—" }}</td>
+      <td>{{ i.cost_price|floatformat:"2u" }}</td>
+      <td>{{ i.sale_price|floatformat:"2u" }}</td>
+      <td>{{ i.stock|floatformat:"-3u" }}</td>
+      <td>{% if perms.core.items_change %}<a href="{% url 'item_edit' i.pk %}">تعديل</a>{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7">مفيش أصناف مطابقة.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if page.has_other_pages %}
+<div class="pager">
+  {% if page.has_previous %}<a href="?q={{ q|urlencode }}&page={{ page.previous_page_number }}">السابق</a>{% endif %}
+  <span>صفحة {{ page.number }} من {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?q={{ q|urlencode }}&page={{ page.next_page_number }}">التالي</a>{% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

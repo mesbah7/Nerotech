@@ -1,0 +1,14 @@
+{% extends "layout_app.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+{% block content %}
+<h1>لوحة التحكم</h1>
+<div class="card">
+  <dl>
+    <dt>عدد المستخدمين</dt><dd>{{ user_count }}</dd>
+    {% if show_balance %}<dt>رصيد الخزينة</dt><dd><strong>{{ balance|floatformat:"2u" }}</strong></dd>{% endif %}
+    <dt>مكان البيانات</dt><dd><bdi>{{ cfg.data_dir }}</bdi></dd>
+    <dt>مكان النسخ الاحتياطي</dt><dd><bdi>{{ cfg.backup_dir }}</bdi></dd>
+    <dt>آخر نسخة احتياطية</dt><dd>{% if last_backup %}{{ last_backup.time|date:"Y-m-d H:i" }}{% else %}لسه مفيش نسخة{% endif %}</dd>
+  </dl>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "layout_app.html" %}
+{% block title %}التصنيفات{% endblock %}
+{% block content %}
+<div class="row-head"><h1>التصنيفات</h1><a class="btn light" href="{% url 'items' %}">رجوع للأصناف</a></div>
+{% if perms.core.items_add %}
+<form method="post" class="card filters">{% csrf_token %}
+  <input type="hidden" name="action" value="add">
+  <input type="text" name="name" placeholder="اسم تصنيف جديد" maxlength="100" aria-label="اسم التصنيف" required>
+  <button class="btn" type="submit">إضافة</button>
+</form>
+{% endif %}
+<div class="card">
+<table>
+  <thead><tr><th>التصنيف</th><th>عدد الأصناف</th><th></th></tr></thead>
+  <tbody>
+  {% for c in cats %}
+    <tr><td>{{ c.name }}</td><td>{{ c.n }}</td>
+    <td>{% if perms.core.items_delete %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ c.pk }}"><button class="btn light" type="submit">حذف</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="3">لسه مفيش تصنيفات.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p class="hint">حذف التصنيف مش بيحذف الأصناف، بتفضل بدون تصنيف.</p>
+</div>
+{% endblock %}

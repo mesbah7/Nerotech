@@ -1,0 +1,24 @@
+{% extends "layout_app.html" %}
+{% block title %}كشف حساب{% endblock %}
+{% block content %}
+<h1>كشف حساب{% if party %}: {{ party.name }}{% endif %}</h1>
+{% include "_range_form.html" with extra_party=True %}
+{% if party %}
+<div class="card">
+  <dl>
+    <dt>الرصيد في أول الفترة</dt><dd>{{ opening }}</dd>
+    <dt>الرصيد في آخر الفترة</dt><dd><strong>{{ closing }}</strong></dd>
+  </dl>
+  <p class="hint">علامة + بتزوّد المستحق، وعلامة − بتنقصه (للمورد: اللي علينا له، وللعميل: اللي عليه لنا).</p>
+</div>
+<div class="card" style="overflow-x:auto">
+<table><thead><tr><th>التاريخ</th><th>البيان</th><th>الحركة</th><th>الرصيد بعدها</th></tr></thead><tbody>
+{% for r in rows %}<tr>
+  <td>{{ r.at|date:"Y-m-d H:i" }}</td><td>{{ r.label }}</td>
+  <td class="{% if r.delta > 0 %}in{% else %}out{% endif %}"><bdi>{% if r.delta > 0 %}+{% endif %}{{ r.delta|floatformat:"2u" }}</bdi></td>
+  <td>{{ r.bal }}</td>
+</tr>{% empty %}<tr><td colspan="4">مفيش حركات في الفترة دي.</td></tr>{% endfor %}
+</tbody></table></div>
+{% elif sel %}<div class="card">الطرف المختار غير موجود.</div>
+{% else %}<div class="card">اختار مورد أو عميل واضغط "عرض".</div>{% endif %}
+{% endblock %}

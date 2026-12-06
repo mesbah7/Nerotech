@@ -1,0 +1,24 @@
+{% extends "layout_app.html" %}
+{% block title %}النسخ الاحتياطي{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>النسخ الاحتياطي</h1>
+  {% if perms.core.settings_change %}<form method="post">{% csrf_token %}<button class="btn" type="submit">نسخة احتياطية الآن</button></form>{% endif %}
+</div>
+<div class="card">
+  <dl>
+    <dt>ملف البيانات</dt><dd><bdi>{{ cfg.data_dir }}</bdi></dd>
+    <dt>مكان النسخ</dt><dd><bdi>{{ cfg.backup_dir }}</bdi></dd>
+  </dl>
+  <p class="hint">النظام بياخد نسخة تلقائياً كل 6 ساعات وعند كل تشغيل، ويحتفظ بآخر 60 نسخة.</p>
+</div>
+<div class="card">
+<table>
+  <thead><tr><th>الملف</th><th>الحجم (MB)</th><th>التاريخ</th></tr></thead>
+  <tbody>
+  {% for f in files %}<tr><td><bdi>{{ f.name }}</bdi></td><td>{{ f.mb }}</td><td>{{ f.time|date:"Y-m-d H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="3">لسه مفيش نسخ احتياطية.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

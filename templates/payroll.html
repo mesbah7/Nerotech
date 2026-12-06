@@ -1,0 +1,23 @@
+{% extends "layout_app.html" %}
+{% block title %}كشف المرتبات{% endblock %}
+{% block content %}
+<h1>كشف المرتبات - {{ month|date:"Y-m" }}</h1>
+<form method="get" class="card filters no-print">
+  <label>الشهر <input type="month" name="month" value="{{ month|date:'Y-m' }}"></label>
+  <button class="btn light" type="submit">عرض</button>
+  <button class="btn" type="button" onclick="window.print()">طباعة</button>
+  <a href="{% url 'employees' %}">الموظفون</a>
+</form>
+<div class="card" style="overflow-x:auto">
+<table><thead><tr><th>الموظف</th><th>الأساسي</th><th>مكافآت</th><th>خصومات</th><th>سلف</th><th>المدفوع</th><th>المستحق</th></tr></thead><tbody>
+{% for r in rows %}<tr>
+  <td><a href="{% url 'employee_month' r.emp.pk %}?month={{ month|date:'Y-m' }}">{{ r.emp.name }}</a></td>
+  <td>{{ r.base|floatformat:"2u" }}</td><td>{{ r.bonus|floatformat:"2u" }}</td><td>{{ r.deduction|floatformat:"2u" }}</td>
+  <td>{{ r.advance|floatformat:"2u" }}</td><td>{{ r.paid|floatformat:"2u" }}</td>
+  <td><strong class="{% if r.due > 0 %}out{% else %}in{% endif %}">{{ r.due|floatformat:"2u" }}</strong></td>
+</tr>{% empty %}<tr><td colspan="7">لسه مفيش موظفين.</td></tr>{% endfor %}
+<tr><th>الإجمالي</th><th>{{ grand.base|floatformat:"2u" }}</th><th>{{ grand.bonus|floatformat:"2u" }}</th><th>{{ grand.deduction|floatformat:"2u" }}</th>
+  <th>{{ grand.advance|floatformat:"2u" }}</th><th>{{ grand.paid|floatformat:"2u" }}</th><th>{{ grand.due|floatformat:"2u" }}</th></tr>
+</tbody></table>
+<p class="hint">المستحق = الأساسي + المكافآت − الخصومات − السلف − اللي اتصرف.</p></div>
+{% endblock %}

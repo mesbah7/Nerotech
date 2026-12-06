@@ -1,0 +1,28 @@
+{% extends "layout_app.html" %}
+{% block title %}الموظفون{% endblock %}
+{% block content %}
+<div class="row-head">
+  <h1>الموظفون</h1>
+  <a class="btn light" href="{% url 'payroll' %}">كشف المرتبات الشهري</a>
+</div>
+{% if perms.core.employees_add %}
+<form method="post" class="card">{% csrf_token %}
+  <h2 style="margin-top:0;font-size:18px">موظف جديد</h2>
+  {{ form.non_field_errors }}
+  {% for f in form %}
+    {% if f.name == 'is_active' %}<p class="check">{{ f }}<label for="{{ f.id_for_label }}">{{ f.label }}</label></p>
+    {% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}{% endif %}
+  {% endfor %}
+  <p><button class="btn" type="submit">إضافة</button></p>
+</form>
+{% endif %}
+<div class="card" style="overflow-x:auto">
+<table><thead><tr><th>الاسم</th><th>الوظيفة</th><th>التليفون</th><th>المرتب الشهري</th><th>الحالة</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr>
+  <td><a href="{% url 'employee_month' e.pk %}">{{ e.name }}</a></td><td>{{ e.job_title|default:"—" }}</td>
+  <td><bdi>{{ e.phone|default:"—" }}</bdi></td><td>{{ e.base_salary|floatformat:"2u" }}</td>
+  <td>{% if e.is_active %}على رأس العمل{% else %}<span class="badge">متوقف</span>{% endif %}</td>
+  <td>{% if perms.core.employees_change %}<a href="{% url 'employee_edit' e.pk %}">تعديل</a>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6">لسه مفيش موظفين.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
